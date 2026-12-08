@@ -69,14 +69,15 @@ module BusinessCentral
         )
       end
 
-      def method_missing(object_name, **params)
+      def method_missing(object_name, *args, **params)
+        params = normalize_object_params(args, params)
         @object_path << {
           path: object_name.to_s.to_camel_case,
           id: params.fetch(:id, nil)
         }
         if BusinessCentral::Object.const_defined?(object_name.to_s.to_class_sym)
           klass = BusinessCentral::Object.const_get(object_name.to_s.to_class_sym)
-          return klass.new(client, **params.merge!({ object_path: @object_path }))
+          return klass.new(client, **params.merge(object_path: @object_path))
         end
         self
       end
@@ -86,6 +87,14 @@ module BusinessCentral
       end
 
       private
+
+      def normalize_object_params(args, params)
+        return params if args.empty?
+        raise ArgumentError, "wrong number of arguments (given #{args.size + 1}, expected 0..1)" if args.size > 1
+        raise ArgumentError, 'positional argument must be a Hash' unless args.first.is_a?(Hash)
+
+        args.first.merge(params)
+      end
 
       def build_url(object_id: '', microsoft_nav: '', filter: '')
         URLBuilder.new(
