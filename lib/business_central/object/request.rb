@@ -62,7 +62,10 @@ module BusinessCentral
 
         def send
           request = yield
-          response = Response.new(request.read_body.to_s).results
+          body = request.read_body
+          content_type = request.content_type
+          binary = !(content_type.nil? || content_type == 'application/json' || content_type == 'text/plain')
+          response = Response.new(binary ? body : body.to_s, binary).results
 
           if Response.success?(request.code.to_i)
             response
@@ -72,7 +75,7 @@ module BusinessCentral
             raise UnauthorizedException
           elsif Response.not_found?(request.code.to_i)
             raise NotFoundException
-          elsif !response.fetch(:error, nil).nil?
+          elsif response.is_a?(Hash) && !response.fetch(:error, nil).nil?
             case response[:error][:code]
             when 'Internal_CompanyNotFound'
               raise CompanyNotFoundException

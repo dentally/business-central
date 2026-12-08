@@ -54,4 +54,15 @@ module BusinessCentral
       'The provided grant has expired due to it being revoked, a fresh auth token is needed'
     end
   end
+
+  class InvalidArgumentException < BusinessCentralError
+    def initialize(message)
+      @message = message
+      super
+    end
+
+    def message
+      "Invalid argument entered - #{@message}"
+    end
+  end
 end

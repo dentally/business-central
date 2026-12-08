@@ -8,4 +8,5 @@
 /tmp/
 *.gem
 .byebug_history
-test.rb
+test.rbcoverage/
+coverage/

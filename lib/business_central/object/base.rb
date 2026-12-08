@@ -53,6 +53,22 @@ module BusinessCentral
       end
       alias delete destroy
 
+      def microsoft_nav_post(id)
+        Request.post(
+          @client,
+          build_url(object_id: id, microsoft_nav: 'post'),
+          {}
+        )
+      end
+
+      def microsoft_nav_cancel(id)
+        Request.post(
+          @client,
+          build_url(object_id: id, microsoft_nav: 'cancel'),
+          {}
+        )
+      end
+
       def method_missing(object_name, **params)
         @object_path << {
           path: object_name.to_s.to_camel_case,
@@ -71,11 +87,12 @@ module BusinessCentral
 
       private
 
-      def build_url(object_id: '', filter: '')
+      def build_url(object_id: '', microsoft_nav: '', filter: '')
         URLBuilder.new(
           base_url: client.url,
           object_path: @object_path,
           object_id: object_id,
+          microsoft_nav: microsoft_nav,
           filter: filter
         ).build
       end

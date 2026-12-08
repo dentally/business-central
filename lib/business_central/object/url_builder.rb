@@ -16,11 +16,12 @@ module BusinessCentral
         end
       end
 
-      def initialize(base_url:, object_path: [], object_id: '', object_code: '', filter: '')
+      def initialize(base_url:, object_path: [], object_id: '', object_code: '', microsoft_nav: '', filter: '')
         @base_url = base_url.to_s
         @object_path = object_path || []
         @object_id = object_id.to_s
         @object_code = object_code.to_s
+        @microsoft_nav = microsoft_nav.to_s
         @filter = filter.to_s
       end
 
@@ -28,6 +29,7 @@ module BusinessCentral
         url = @base_url
         url += build_parent_path
         url += build_child_path
+        url += build_microsoft_nav_path
         url += build_filter
         url
       end
@@ -51,6 +53,12 @@ module BusinessCentral
         url += "(#{@object_id})" if @object_id.present?
         url += "('#{odata_encode(@object_code)}')" if @object_code.present?
         url
+      end
+
+      def build_microsoft_nav_path
+        return '' if @microsoft_nav.blank?
+
+        "/Microsoft.NAV.#{@microsoft_nav}"
       end
 
       def build_filter
